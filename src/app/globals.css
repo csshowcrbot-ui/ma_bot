@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand & Neutral Palette (SDD_UI.md §1.2 - Warm & Boutique) */
+  --color-bg-canvas: #FAF7F4;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #F3ECE6;
+  --color-border-default: #E6DDD5;
+  --color-primary: #B86B5A;
+  --color-primary-hover: #9E5747;
+  --color-primary-soft: #F8EAE6;
+  --color-text-primary: #2E2421;
+  --color-text-secondary: #6E615B;
+  --color-text-muted: #9C8F88;
+
+  /* Booking Status Palettes (SDD_UI.md §1.2 & contracts/api.ts) */
+  --color-status-pending-bg: #FEF3C7;
+  --color-status-pending-fg: #B45309;
+  --color-status-pending-border: #F59E0B;
+
+  --color-status-confirmed-bg: #DCFCE7;
+  --color-status-confirmed-fg: #15803D;
+  --color-status-confirmed-border: #22C55E;
+
+  --color-status-reschedule-bg: #FFEDD5;
+  --color-status-reschedule-fg: #C2410C;
+  --color-status-reschedule-border: #F97316;
+
+  --color-status-cancelled-bg: #F3F4F6;
+  --color-status-cancelled-fg: #6B7280;
+  --color-status-cancelled-border: #9CA3AF;
+
+  --color-status-completed-bg: #E0F2FE;
+  --color-status-completed-fg: #0369A1;
+  --color-status-completed-border: #0284C7;
+
+  --color-status-noshow-bg: #FEE2E2;
+  --color-status-noshow-fg: #B91C1C;
+  --color-status-noshow-border: #EF4444;
+
+  /* AI Takeover & System Alert Palettes */
+  --color-ai-active-bg: #E0F2FE;
+  --color-ai-active-fg: #0369A1;
+
+  --color-human-takeover-bg: #F3E8FF;
+  --color-human-takeover-fg: #7E22CE;
+
+  --color-needs-attention-bg: #FEE2E2;
+  --color-needs-attention-fg: #B91C1C;
+
+  --color-error-bg: #FEF2F2;
+  --color-error-fg: #DC2626;
+
+  /* Skeleton & Elevation */
+  --color-skeleton-base: #EFE8E2;
+  --color-skeleton-highlight: #F8F4F0;
+  --shadow-card: 0 2px 12px rgba(46, 36, 33, 0.06);
+}
+
+@theme inline {
+  --color-bg-canvas: var(--color-bg-canvas);
+  --color-bg-surface: var(--color-bg-surface);
+  --color-bg-subtle: var(--color-bg-subtle);
+  --color-border-default: var(--color-border-default);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --font-sans: var(--font-noto-sans-tc), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+  }
+
+  body {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-noto-sans-tc), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100dvh;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-boutique {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes warm-skeleton-pulse {
+  0%,
+  100% {
+    background-color: var(--color-skeleton-base);
+  }
+  50% {
+    background-color: var(--color-skeleton-highlight);
+  }
+}
+
+.skeleton-warm {
+  background-color: var(--color-skeleton-base);
+  animation: warm-skeleton-pulse 1.6s ease-in-out infinite;
+}

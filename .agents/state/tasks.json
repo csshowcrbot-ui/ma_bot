@@ -1,0 +1,143 @@
+{
+  "project": "BookMate AI (美約助手 AI) - 美業與個人工作室 LINE AI 預約與防爽約系統",
+  "phase": "PHASE_2_DESIGN_AND_MVP",
+  "current_gate": "DONE",
+  "updated_at": "2026-12-08T14:11:00+08:00",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "起草產品需求書 PRD.md",
+      "owner": "PM",
+      "status": "DONE",
+      "dependencies": [],
+      "outputs": ["PRD.md"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-002",
+      "title": "起草 UI/UX 設計規格書 docs/SDD_UI.md",
+      "owner": "UI_UX_Architect",
+      "status": "DONE",
+      "dependencies": ["TASK-001"],
+      "outputs": ["docs/SDD_UI.md"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-003",
+      "title": "起草系統架構與資料庫規格書 docs/SDD_SYSTEM.md",
+      "owner": "Architect",
+      "status": "DONE",
+      "dependencies": ["TASK-001"],
+      "outputs": ["docs/SDD_SYSTEM.md"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-004",
+      "title": "客製化本專案資安與合規規格書 docs/SDD_SECURITY.md",
+      "owner": "Reviewer",
+      "status": "DONE",
+      "dependencies": ["TASK-001"],
+      "outputs": ["docs/SDD_SECURITY.md"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-DEMO-001",
+      "title": "建立 Phase 1 市場驗證用極簡前端互動 Demo (demo/index.html)",
+      "owner": "Frontend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-001"],
+      "outputs": ["demo/index.html"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-005",
+      "title": "人類規格簽核閘門（已核准三份 SDD，進入 DESIGNING）",
+      "owner": "Human_Owner",
+      "status": "DONE",
+      "dependencies": ["TASK-002", "TASK-003", "TASK-004"],
+      "outputs": [],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-006",
+      "title": "更新 ADR.md 對齊三份 SDD 並凍結 contracts/ 資料庫 DDL 與 API 型別契約",
+      "owner": "Architect",
+      "status": "DONE",
+      "dependencies": ["TASK-005"],
+      "outputs": ["ADR.md", "contracts/schema.sql", "contracts/api.ts"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-007",
+      "title": "初始化 Next.js 15 App Router 專案骨架、設計系統 Token 與測試設定",
+      "owner": "Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-006"],
+      "outputs": ["package.json", "tsconfig.json", "next.config.ts", ".env.example", "vitest.config.ts", "src/app/globals.css", "src/app/layout.tsx"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-008",
+      "title": "實作核心安全模組、資料存取層與防超賣時段預約引擎",
+      "owner": "Backend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-007"],
+      "outputs": ["src/lib/security/", "src/lib/db/", "src/lib/booking/"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-009",
+      "title": "實作 LINE Gateway（驗簽/Reply優先/Flex）與 AI 對話狀態機（限流/額度/人工靜默）",
+      "owner": "Backend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-008"],
+      "outputs": ["src/lib/line/", "src/lib/ai/"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-010",
+      "title": "實作全站 API Route Handlers（Webhook / LIFF / Merchant / Cron / Admin）",
+      "owner": "Backend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-009"],
+      "outputs": ["src/app/api/"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-011",
+      "title": "實作消費者端 LIFF 兩步預約頁（C-02）與登入/註冊頁（M-01）",
+      "owner": "Frontend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-007"],
+      "outputs": ["src/components/ui/", "src/app/liff/", "src/app/login/", "src/app/register/"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-012",
+      "title": "實作店家管理後台（M-02 綁定精靈 / M-03 設定 / M-04 行事曆 / M-05 對話接管 / M-06 儀表板）",
+      "owner": "Frontend_Coder",
+      "status": "DONE",
+      "dependencies": ["TASK-011"],
+      "outputs": ["src/app/(merchant)/"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-013",
+      "title": "撰寫並執行獨立自動化測試套件（單元/整合/SEC-01~07/型別與建置驗證）",
+      "owner": "QA",
+      "status": "DONE",
+      "dependencies": ["TASK-010", "TASK-012"],
+      "outputs": ["tests/", ".agents/reports/qa_pass_MVP.md"],
+      "retry_count": 0
+    },
+    {
+      "id": "TASK-014",
+      "title": "執行最終程式碼品質與資安合規審查（AGENTS.md §5 與 SDD_SECURITY.md）",
+      "owner": "Reviewer",
+      "status": "DONE",
+      "dependencies": ["TASK-013"],
+      "outputs": [".agents/reports/review_MVP.md"],
+      "retry_count": 0
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Environment variables (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Railway CLI
+.railway/
+
+# Testing & coverage
+coverage/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts

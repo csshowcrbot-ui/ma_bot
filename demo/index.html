@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美約助手 AI（BookMate AI）｜美業 LINE 24H 自動預約與防爽約互動展示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       美約助手 AI — 溫暖奶茶美業視覺系統
+       ========================================= */
+    :root {
+      --bg-cream: #FAF6F2;
+      --bg-sand: #F3ECE4;
+      --surface: #FFFFFF;
+      --surface-soft: #FCF9F6;
+      --border: #E8DDD3;
+      --border-strong: #DAC9BC;
+
+      --rose: #C88A8B;
+      --rose-dark: #AE6E70;
+      --rose-soft: #FBF0F0;
+      --rose-ring: rgba(200, 138, 139, 0.22);
+
+      --cocoa: #3A2B26;
+      --cocoa-mid: #6E5B54;
+      --cocoa-light: #9A8881;
+
+      --sage: #3F8266;
+      --sage-soft: #EAF5EF;
+      --amber: #B4782B;
+      --amber-soft: #FDF3E6;
+      --alert: #C25960;
+      --alert-soft: #FDECEF;
+
+      --line-green: #06C755;
+      --line-green-dark: #05B04B;
+      --line-chat-bg: #8FA7C4;
+      --line-bubble-user: #8CE67A;
+      --line-bubble-bot: #FFFFFF;
+
+      --shadow-sm: 0 2px 8px rgba(58, 43, 38, 0.05);
+      --shadow-md: 0 10px 30px rgba(58, 43, 38, 0.08);
+      --shadow-lg: 0 22px 50px rgba(58, 43, 38, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top left, #FDF9F5 0%, var(--bg-cream) 48%, #F2EAE1 100%);
+      color: var(--cocoa);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* 頂部導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 242, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 6px 14px rgba(174, 110, 112, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--cocoa);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border: 1px solid rgba(200, 138, 139, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--cocoa-mid);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cocoa-mid);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line-green);
+      box-shadow: 0 0 0 4px rgba(6, 199, 85, 0.16);
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.72; }
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(174, 110, 112, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(174, 110, 112, 0.34);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--cocoa);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-sand);
+    }
+
+    /* 手機版分頁切換（桌面隱藏） */
+    .mobile-tabs {
+      display: none;
+      max-width: 560px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .mobile-tabs-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-sand);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .mobile-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--cocoa-mid);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--surface);
+      color: var(--cocoa);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-unread-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--alert);
+    }
+
+    .tab-unread-dot.show {
+      display: inline-block;
+      animation: pulse-dot 1.3s infinite;
+    }
+
+    /* 主容器：雙視角並排 */
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: grid;
+      grid-template-columns: 410px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* 視角標題列 */
+    .pane-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .pane-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .pane-hint {
+      font-size: 12px;
+      color: var(--cocoa-light);
+    }
+
+    /* =========================================
+       左側：消費者 LINE 手機模擬器
+       ========================================= */
+    .phone-frame {
+      background: #221D1B;
+      border-radius: 40px;
+      padding: 11px;
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      position: relative;
+    }
+
+    .phone-screen {
+      background: var(--line-chat-bg);
+      border-radius: 30px;
+      overflow: hidden;
+      height: 740px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .phone-status {
+      background: #2C3A4E;
+      color: #FFFFFF;
+      padding: 8px 18px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .phone-notch {
+      width: 78px;
+      height: 16px;
+      background: #171413;
+      border-radius: 999px;
+    }
+
+    .line-header {
+      background: #2C3A4E;
+      color: #FFFFFF;
+      padding: 8px 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .line-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .line-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E8B8B9 0%, var(--rose) 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .line-shop-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .line-shield {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--line-green);
+      color: #FFFFFF;
+      font-size: 9px;
+      flex-shrink: 0;
+    }
+
+    .line-mode-status {
+      font-size: 11px;
+      color: #CFE2F5;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .line-mode-status.human {
+      color: #FDE4B2;
+    }
+
+    /* 聊天訊息區 */
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-body::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .chat-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    .chat-date-divider {
+      align-self: center;
+      background: rgba(34, 48, 66, 0.32);
+      color: #FFFFFF;
+      font-size: 11px;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    .chat-system-notice {
+      align-self: center;
+      max-width: 90%;
+      background: rgba(58, 43, 38, 0.72);
+      color: #FFF7EE;
+      font-size: 11.5px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      text-align: center;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-row.bot {
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-bot-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E8B8B9 0%, var(--rose) 100%);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      gap: 3px;
+    }
+
+    .msg-sender-label {
+      font-size: 10.5px;
+      color: #EEF5FC;
+      padding-left: 2px;
+    }
+
+    .msg-bubble {
+      padding: 9px 13px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .msg-row.bot .msg-bubble {
+      background: var(--line-bubble-bot);
+      color: var(--cocoa);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: var(--line-bubble-user);
+      color: #1D2B1B;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      margin-bottom: 2px;
+    }
+
+    /* 打字中動畫 */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rose);
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* LINE Flex Message 卡片 */
+    .flex-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      width: 274px;
+      box-shadow: 0 6px 18px rgba(34, 48, 66, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .flex-header {
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #F8EAE9 0%, #F4E4D8 100%);
+      border-bottom: 1px solid #EFE2DA;
+    }
+
+    .flex-header.success {
+      background: linear-gradient(135deg, #E8F6EE 0%, #DCF0E5 100%);
+      border-bottom-color: #CEE8D9;
+    }
+
+    .flex-header.reminder {
+      background: linear-gradient(135deg, #FFF3E2 0%, #FCE6D4 100%);
+      border-bottom-color: #F3D9C1;
+    }
+
+    .flex-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .flex-header.success .flex-kicker { color: var(--sage); }
+    .flex-header.reminder .flex-kicker { color: var(--amber); }
+
+    .flex-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .flex-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--cocoa-mid);
+    }
+
+    .flex-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .flex-kv-label {
+      color: var(--cocoa-light);
+      flex-shrink: 0;
+    }
+
+    .flex-kv-val {
+      color: var(--cocoa);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .flex-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .flex-slot-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border: 1px solid rgba(200, 138, 139, 0.35);
+    }
+
+    .flex-footer {
+      padding: 0 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .flex-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .flex-btn-primary {
+      background: var(--line-green);
+      color: #FFFFFF;
+    }
+
+    .flex-btn-primary:hover {
+      background: var(--line-green-dark);
+    }
+
+    .flex-btn-rose {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+    }
+
+    .flex-btn-rose:hover {
+      opacity: 0.94;
+    }
+
+    .flex-btn-ghost {
+      background: var(--bg-sand);
+      color: var(--cocoa);
+    }
+
+    .flex-btn-ghost:hover {
+      background: #E9DED4;
+    }
+
+    .flex-btn:disabled {
+      opacity: 0.58;
+      cursor: default;
+    }
+
+    /* 快捷體驗按鈕列 */
+    .quick-bar {
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid #DCE3EC;
+      padding: 8px 10px 6px;
+    }
+
+    .quick-bar-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--cocoa-light);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      border: 1px solid rgba(200, 138, 139, 0.45);
+      background: var(--rose-soft);
+      color: var(--cocoa);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quick-chip:hover {
+      background: var(--rose);
+      color: #FFFFFF;
+      border-color: var(--rose);
+    }
+
+    /* 聊天輸入列 */
+    .chat-input-bar {
+      background: #FFFFFF;
+      padding: 8px 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #ECEFF4;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid #DCD7D2;
+      background: #F9F7F5;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--cocoa);
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--rose);
+      background: #FFFFFF;
+    }
+
+    .chat-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--line-green);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--line-green-dark);
+      transform: scale(1.04);
+    }
+
+    /* LIFF 兩步預約抽屜（內嵌於手機螢幕內） */
+    .liff-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(34, 29, 27, 0.5);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 25;
+      backdrop-filter: blur(2px);
+    }
+
+    .liff-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .liff-sheet {
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      max-height: 88%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liff-header {
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+    }
+
+    .liff-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .liff-step-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--rose-dark);
+      background: var(--rose-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .icon-close {
+      border: none;
+      background: var(--bg-sand);
+      color: var(--cocoa-mid);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .liff-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .liff-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cocoa-mid);
+      margin-bottom: 6px;
+    }
+
+    .service-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-option {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .service-option.selected {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      box-shadow: 0 0 0 3px var(--rose-ring);
+    }
+
+    .service-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .service-meta {
+      font-size: 11.5px;
+      color: var(--cocoa-light);
+    }
+
+    .service-price {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--rose-dark);
+      white-space: nowrap;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cocoa);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn.selected {
+      border-color: var(--rose);
+      background: var(--rose);
+      color: #FFFFFF;
+    }
+
+    .slot-btn:disabled {
+      background: #F4F1EE;
+      color: #B7ABA5;
+      border-style: dashed;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cocoa-mid);
+    }
+
+    .form-input {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--cocoa);
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--rose);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--rose-ring);
+    }
+
+    .summary-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .liff-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* =========================================
+       右側：店家老闆管理後台
+       ========================================= */
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .shop-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .shop-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .shop-avatar-lg {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #E8B8B9 0%, var(--rose-dark) 100%);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shop-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .shop-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+
+    .oa-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .plan-pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--cocoa-light);
+    }
+
+    /* AI / 人工接管切換開關 */
+    .takeover-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 16px;
+    }
+
+    .takeover-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .takeover-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .takeover-sub {
+      font-size: 11px;
+      color: var(--cocoa-light);
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: var(--sage);
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 25px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      transition: left 0.2s ease;
+    }
+
+    .switch.human {
+      background: var(--amber);
+    }
+
+    .switch.human::after {
+      left: 3px;
+    }
+
+    /* 3 張效益卡片 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(200, 138, 139, 0.55);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FDF7F6 100%);
+    }
+
+    .kpi-card.bump {
+      animation: kpiBump 0.55s ease;
+    }
+
+    @keyframes kpiBump {
+      0% { transform: scale(1); box-shadow: var(--shadow-sm); }
+      40% { transform: scale(1.03); box-shadow: 0 12px 26px rgba(200, 138, 139, 0.26); }
+      100% { transform: scale(1); box-shadow: var(--shadow-sm); }
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cocoa-mid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cocoa);
+      margin: 6px 0 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--rose-dark);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--cocoa-light);
+    }
+
+    /* 預約行事曆卡片 */
+    .schedule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .schedule-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-cream);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--cocoa-mid);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--surface);
+      color: var(--cocoa);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .booking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 15px;
+      background: var(--surface-soft);
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      transition: all 0.22s ease;
+    }
+
+    .booking-item.is-new {
+      animation: newBookingFlash 1.2s ease;
+      border-color: var(--rose);
+      background: #FFF9F8;
+    }
+
+    @keyframes newBookingFlash {
+      0% { transform: translateY(-6px); opacity: 0.4; box-shadow: 0 0 0 6px var(--rose-ring); }
+      100% { transform: translateY(0); opacity: 1; box-shadow: none; }
+    }
+
+    .booking-time-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .booking-date {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cocoa-light);
+    }
+
+    .booking-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .booking-info {
+      min-width: 0;
+    }
+
+    .booking-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .booking-customer {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .booking-phone {
+      font-size: 12px;
+      color: var(--cocoa-light);
+    }
+
+    .booking-service {
+      font-size: 13px;
+      color: var(--cocoa-mid);
+      margin-top: 2px;
+    }
+
+    .booking-note {
+      font-size: 11.5px;
+      color: var(--cocoa-light);
+      margin-top: 2px;
+    }
+
+    .booking-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    .status-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .status-confirmed {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .status-reschedule {
+      background: var(--alert-soft);
+      color: var(--alert);
+    }
+
+    .mini-action-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--cocoa-mid);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-action-btn:hover {
+      border-color: var(--rose);
+      color: var(--rose-dark);
+      background: var(--rose-soft);
+    }
+
+    /* 底部價值說明條 */
+    .value-strip {
+      background: linear-gradient(135deg, #3A2B26 0%, #523E37 100%);
+      color: #FAF6F2;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .value-strip-text {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .value-strip-strong {
+      color: #F6CACA;
+      font-weight: 700;
+    }
+
+    /* Toast 通知區 */
+    .toast-container {
+      position: fixed;
+      top: 74px;
+      right: 22px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--rose);
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.success { border-left-color: var(--sage); }
+    .toast.warn { border-left-color: var(--amber); }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .toast-desc {
+      font-size: 12px;
+      color: var(--cocoa-mid);
+      margin-top: 2px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* 5 分鐘綁定 LINE OA 彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 29, 27, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 24px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: slideUp 0.24s ease;
+    }
+
+    .modal-head {
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .webhook-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .webhook-url {
+      flex: 1;
+      font-size: 12px;
+      color: var(--cocoa);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bind-result {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(63, 130, 102, 0.25);
+    }
+
+    .bind-result.show {
+      display: block;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .reassurance-note {
+      background: var(--bg-cream);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--cocoa-mid);
+      border: 1px solid var(--border);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       響應式設計（平板與手機自動切換分頁）
+       ========================================= */
+    @media (max-width: 1023px) {
+      .mobile-tabs {
+        display: block;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+        padding: 14px 16px 32px;
+      }
+
+      .pane-customer.mobile-hidden,
+      .pane-merchant.mobile-hidden {
+        display: none;
+      }
+
+      .phone-frame {
+        max-width: 420px;
+        margin: 0 auto;
+      }
+
+      .phone-screen {
+        height: 680px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-item {
+        grid-template-columns: 76px minmax(0, 1fr);
+      }
+
+      .booking-right {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px dashed var(--border);
+        padding-top: 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .sync-pill {
+        display: none;
+      }
+      .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部品牌導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">美</div>
+        <div>
+          <div class="brand-title">
+            美約助手 AI
+            <span class="brand-badge">BookMate AI 互動展示</span>
+          </div>
+          <div class="brand-sub">美業個人工作室專屬 · LINE 24H 自動預約與防爽約秘書</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sync-pill">
+          <span class="sync-dot"></span>
+          <span>雙視角即時連動中</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="openBindModalBtn">⚡ 5 分鐘綁定 LINE OA</button>
+        <button type="button" class="btn btn-outline" id="resetDemoBtn">↺ 重置展示</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 手機版分頁切換器 -->
+  <nav class="mobile-tabs" aria-label="視角切換">
+    <div class="mobile-tabs-inner">
+      <button type="button" class="mobile-tab-btn active" id="tabCustomerBtn">
+        <span>📱 消費者 LINE 畫面</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" id="tabMerchantBtn">
+        <span>📊 老闆管理後台</span>
+        <span class="tab-unread-dot" id="merchantUnreadDot"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主工作區：左消費者手機 / 右店家管理後台 -->
+  <main class="workspace">
+    <!-- 左側：消費者 LINE 手機模擬器 -->
+    <section class="pane-customer" id="customerPane" aria-label="消費者 LINE 模擬視角">
+      <div class="pane-caption">
+        <span class="pane-tag">📱 消費者視角（免下載 App）</span>
+        <span class="pane-hint">點下方快捷鍵或自由輸入體驗</span>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-status">
+            <span>21:18</span>
+            <div class="phone-notch" aria-hidden="true"></div>
+            <span>5G · 92%</span>
+          </div>
+
+          <div class="line-header">
+            <div class="line-header-left">
+              <span aria-hidden="true" style="font-size:18px;opacity:0.85;">‹</span>
+              <div class="line-avatar" aria-hidden="true">暖</div>
+              <div style="min-width:0;">
+                <div class="line-shop-name">
+                  <span>暖光指尖美甲工作室 ✨</span>
+                  <span class="line-shield" title="LINE 官方帳號">✓</span>
+                </div>
+                <div class="line-mode-status" id="lineModeStatus">● AI 預約秘書 24H 即時回覆</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-body" id="chatBody" aria-live="polite"></div>
+
+          <!-- 3 個一鍵體驗快捷按鈕 -->
+          <div class="quick-bar">
+            <div class="quick-bar-label">
+              <span>✨ 一鍵體驗 3 大核心情境</span>
+              <span>支援下方自由打字</span>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="quick-chip" id="scenario1Btn">1. 問週六下午空檔</button>
+              <button type="button" class="quick-chip" id="scenario2Btn">2. 開啟 LIFF 快速預約</button>
+              <button type="button" class="quick-chip" id="scenario3Btn">3. 模擬前一天防爽約提醒</button>
+            </div>
+          </div>
+
+          <form class="chat-input-bar" id="chatForm">
+            <input
+              type="text"
+              class="chat-input"
+              id="chatInput"
+              placeholder="輸入訊息，例如：單色凝膠多少錢？"
+              autocomplete="off"
+            />
+            <button type="submit" class="chat-send-btn" aria-label="送出訊息">➤</button>
+          </form>
+
+          <!-- LIFF 兩步快速預約抽屜 -->
+          <div class="liff-overlay" id="liffOverlay" role="dialog" aria-modal="true" aria-labelledby="liffModalTitle">
+            <div class="liff-sheet">
+              <div class="liff-header">
+                <div style="display:flex;align-items:center;">
+                  <span class="liff-title" id="liffModalTitle">暖光指尖 · 線上預約</span>
+                  <span class="liff-step-badge" id="liffStepBadge">步驟 1 / 2</span>
+                </div>
+                <button type="button" class="icon-close" id="closeLiffBtn" aria-label="關閉預約視窗">✕</button>
+              </div>
+              <div class="liff-body" id="liffBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：店家老闆極簡管理後台 -->
+    <section class="pane-merchant mobile-hidden" id="merchantPane" aria-label="店家老闆管理後台">
+      <div class="pane-caption">
+        <span class="pane-tag">📊 店家老闆後台（即時同步更新）</span>
+        <span class="pane-hint">手機、平板、電腦皆可管理</span>
+      </div>
+
+      <div class="dashboard">
+        <!-- 工作室資訊與 AI / 人工接管開關 -->
+        <div class="shop-hero">
+          <div class="shop-identity">
+            <div class="shop-avatar-lg" aria-hidden="true">暖</div>
+            <div>
+              <div class="shop-name">暖光指尖美甲工作室 ✨</div>
+              <div class="shop-meta">
+                <span class="oa-pill">● LINE OA 已連線（Reply API 省錢模式）</span>
+                <span class="plan-pill">早鳥基礎版 NT$499/月</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeover-control">
+            <div class="takeover-text">
+              <span class="takeover-title" id="takeoverTitle">🤖 AI 自動回覆中</span>
+              <span class="takeover-sub" id="takeoverSub">24 小時秒回空檔與價目</span>
+            </div>
+            <button
+              type="button"
+              class="switch"
+              id="takeoverSwitch"
+              role="switch"
+              aria-checked="true"
+              aria-label="切換 AI 自動回覆或人工接管"
+            ></button>
+          </div>
+        </div>
+
+        <!-- 頂部 3 張效益卡片 -->
+        <div class="kpi-grid">
+          <article class="kpi-card" id="kpiRepliesCard">
+            <div class="kpi-label">
+              <span>本月 AI 自動接待數</span>
+              <span aria-hidden="true">💬</span>
+            </div>
+            <div class="kpi-value" id="kpiRepliesVal">148 則</div>
+            <div class="kpi-sub" id="kpiRepliesSub">估計省下約 12.3 小時下班回覆時間</div>
+          </article>
+
+          <article class="kpi-card" id="kpiRateCard">
+            <div class="kpi-label">
+              <span>已確認赴約率</span>
+              <span aria-hidden="true">✅</span>
+            </div>
+            <div class="kpi-value" id="kpiRateVal">75%</div>
+            <div class="kpi-sub" id="kpiRateSub">前 24H 自動提醒，有效降低臨時放鳥</div>
+          </article>
+
+          <article class="kpi-card highlight" id="kpiSavedCard">
+            <div class="kpi-label">
+              <span>預估挽回爽約損失</span>
+              <span aria-hidden="true">✨</span>
+            </div>
+            <div class="kpi-value" id="kpiSavedVal">NT$ 12,800</div>
+            <div class="kpi-sub" id="kpiSavedSub">月費 NT$499 已回本 25.6 倍</div>
+          </article>
+        </div>
+
+        <!-- 今日 / 週六預約清單 -->
+        <div class="schedule-card">
+          <div class="schedule-header">
+            <div>
+              <div class="schedule-title">今日 / 本週六預約清單</div>
+              <div style="font-size:12px;color:var(--cocoa-light);">客人於左側送出預約或點擊防爽約提醒，下方狀態將即時連動更新</div>
+            </div>
+            <div class="filter-pills" id="filterPills">
+              <button type="button" class="filter-pill active" data-filter="all">全部預約</button>
+              <button type="button" class="filter-pill" data-filter="sat">本週六 12/12</button>
+              <button type="button" class="filter-pill" data-filter="today">今日 12/07</button>
+            </div>
+          </div>
+
+          <div class="booking-list" id="bookingList"></div>
+        </div>
+
+        <!-- 底部商業價值提示 -->
+        <div class="value-strip">
+          <div class="value-strip-text">
+            <span class="value-strip-strong">為什麼美甲 / 美睫老闆都愛用？</span>
+            雙手正在做客人也能 1 秒自動報價與接單；前一天自動發送確認卡，只要每個月多留住 1 位新客或減少 1 次爽約，NT$499 月費立刻回本 3 倍以上。
+          </div>
+          <button type="button" class="btn btn-primary" id="openBindModalBtn2">免費體驗 5 分鐘綁定 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast 通知容器 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- 5 分鐘綁定 LINE OA 預覽彈窗 -->
+  <div class="modal-backdrop" id="bindModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="bindModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="bindModalTitle" style="font-size:17px;font-weight:700;color:var(--cocoa);">⚡ 5 分鐘綁定您的 LINE 官方帳號</h2>
+          <p style="font-size:12.5px;color:var(--cocoa-mid);margin-top:2px;">不用寫程式、不換原本帳號，貼上憑證一鍵啟用 24H AI 秘書</p>
+        </div>
+        <button type="button" class="icon-close" id="closeBindModalBtn" aria-label="關閉綁定視窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="step-row">
+          <span class="step-num">1</span>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">貼上 LINE OA 串接憑證</strong>
+              <button type="button" class="mini-action-btn" id="fillDemoCredBtn">一鍵填入示範資料</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="form-group">
+                <label class="form-label" for="oaChannelId">Channel ID</label>
+                <input type="text" id="oaChannelId" class="form-input" placeholder="例如：2006123456" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="oaChannelSecret">Channel Secret（加密儲存）</label>
+                <input type="password" id="oaChannelSecret" class="form-input" placeholder="貼上 32 碼 Channel Secret" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="oaAccessToken">Channel Access Token（加密儲存）</label>
+                <input type="password" id="oaAccessToken" class="form-input" placeholder="貼上長期 Access Token" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <span class="step-num">2</span>
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:13.5px;display:block;margin-bottom:6px;">複製專屬 Webhook URL 至 LINE 後台</strong>
+            <div class="webhook-box">
+              <span class="webhook-url" id="webhookUrlText">https://api.bookmate.tw/webhook/warm-nails-8821</span>
+              <button type="button" class="mini-action-btn" id="copyWebhookBtn">複製</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <span class="step-num">3</span>
+          <div style="flex:1;">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">測試連線並立即上線</strong>
+            <button type="button" class="btn btn-primary" id="testBindBtn" style="width:100%;">✨ 測試連線並啟用 AI 預約秘書</button>
+          </div>
+        </div>
+
+        <div class="bind-result" id="bindResultBox">
+          🎉 連線測試成功！暖光指尖美甲工作室 ✨ 已啟用 24 小時 AI 預約與前一天防爽約提醒（Reply API 免費模式運作中）。
+        </div>
+
+        <div class="reassurance-note">
+          💡 <strong>老闆最常問：</strong>綁定後原本的 LINE 好友與對話紀錄 100% 保留，隨時都能在後台一鍵切換「人工接管」，完全不用擔心機器人搶話！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. 基礎設定與初始模擬資料
+         ========================================= */
+      const SERVICES = [
+        { id: 'gel-remove', name: '單色凝膠 + 卸甲', duration: 120, price: 1300, tag: '熱門首選' },
+        { id: 'cat-eye', name: '氣質貓眼凝膠', duration: 90, price: 1200, tag: '顯白推薦' },
+        { id: 'custom-art', name: '客製手繪造型款', duration: 150, price: 1800, tag: '含基礎保養' },
+        { id: 'lash-150', name: '法式微光美睫 150 根', duration: 90, price: 1500, tag: '自然有神' }
+      ];
+
+      const SATURDAY_SLOTS = ['11:00', '13:30', '16:00', '18:30', '20:00'];
+
+      function createInitialBookings() {
+        return [
+          {
+            id: 'BK-20261212-01',
+            dateKey: 'sat',
+            dateLabel: '本週六 12/12',
+            time: '11:00',
+            customer: '陳怡君',
+            phone: '0928-612-304',
+            serviceId: 'cat-eye',
+            serviceName: '氣質貓眼凝膠',
+            duration: 90,
+            price: 1200,
+            note: '想做冰透裸粉色',
+            status: 'pending',
+            isNew: false
+          },
+          {
+            id: 'BK-20261212-02',
+            dateKey: 'sat',
+            dateLabel: '本週六 12/12',
+            time: '20:00',
+            customer: '張雅婷',
+            phone: '0933-845-192',
+            serviceId: 'custom-art',
+            serviceName: '客製手繪造型款',
+            duration: 150,
+            price: 1800,
+            note: '帶參考圖現場討論',
+            status: 'confirmed',
+            isNew: false
+          },
+          {
+            id: 'BK-20261207-01',
+            dateKey: 'today',
+            dateLabel: '今日 12/07',
+            time: '14:00',
+            customer: '王思涵',
+            phone: '0919-403-887',
+            serviceId: 'gel-remove',
+            serviceName: '單色凝膠 + 卸甲',
+            duration: 120,
+            price: 1300,
+            note: '本店卸甲續做',
+            status: 'confirmed',
+            isNew: false
+          },
+          {
+            id: 'BK-20261207-02',
+            dateKey: 'today',
+            dateLabel: '今日 12/07',
+            time: '17:30',
+            customer: '黃郁雯',
+            phone: '0965-218-990',
+            serviceId: 'lash-150',
+            serviceName: '法式微光美睫 150 根',
+            duration: 90,
+            price: 1500,
+            note: '眼尾加長',
+            status: 'confirmed',
+            isNew: false
+          }
+        ];
+      }
+
+      const state = {
+        aiEnabled: true,
+        aiReplies: 148,
+        savedAmount: 12800,
+        filter: 'all',
+        bookings: createInitialBookings(),
+        activeMobileTab: 'customer',
+        liff: {
+          step: 1,
+          serviceId: 'gel-remove',
+          slot: '13:30',
+          customerName: '林小瑜 Mia',
+          phone: '0912-345-678',
+          note: '想做溫暖奶茶裸色系'
+        }
+      };
+
+      /* =========================================
+         2. DOM 元素參照
+         ========================================= */
+      const chatBody = document.getElementById('chatBody');
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const lineModeStatus = document.getElementById('lineModeStatus');
+
+      const liffOverlay = document.getElementById('liffOverlay');
+      const liffBody = document.getElementById('liffBody');
+      const liffStepBadge = document.getElementById('liffStepBadge');
+
+      const takeoverSwitch = document.getElementById('takeoverSwitch');
+      const takeoverTitle = document.getElementById('takeoverTitle');
+      const takeoverSub = document.getElementById('takeoverSub');
+
+      const kpiRepliesCard = document.getElementById('kpiRepliesCard');
+      const kpiRepliesVal = document.getElementById('kpiRepliesVal');
+      const kpiRepliesSub = document.getElementById('kpiRepliesSub');
+      const kpiRateCard = document.getElementById('kpiRateCard');
+      const kpiRateVal = document.getElementById('kpiRateVal');
+      const kpiSavedCard = document.getElementById('kpiSavedCard');
+      const kpiSavedVal = document.getElementById('kpiSavedVal');
+      const kpiSavedSub = document.getElementById('kpiSavedSub');
+
+      const bookingList = document.getElementById('bookingList');
+      const filterPills = document.getElementById('filterPills');
+      const toastContainer = document.getElementById('toastContainer');
+
+      const customerPane = document.getElementById('customerPane');
+      const merchantPane = document.getElementById('merchantPane');
+      const tabCustomerBtn = document.getElementById('tabCustomerBtn');
+      const tabMerchantBtn = document.getElementById('tabMerchantBtn');
+      const merchantUnreadDot = document.getElementById('merchantUnreadDot');
+
+      const bindModalBackdrop = document.getElementById('bindModalBackdrop');
+      const bindResultBox = document.getElementById('bindResultBox');
+
+      /* =========================================
+         3. 安全 DOM 工具與格式化函式（防範 XSS）
+         ========================================= */
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function getNowTime() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function maskPhone(phone) {
+        const cleaned = String(phone || '').trim();
+        if (cleaned.length < 7) return cleaned;
+        return cleaned.slice(0, 4) + '-***-' + cleaned.slice(-3);
+      }
+
+      function formatNTD(amount) {
+        return 'NT$ ' + Number(amount).toLocaleString('zh-TW');
+      }
+
+      function getAvailableSaturdaySlots() {
+        const booked = new Set(
+          state.bookings
+            .filter(function (b) { return b.dateKey === 'sat' && b.status !== 'reschedule'; })
+            .map(function (b) { return b.time; })
+        );
+        return SATURDAY_SLOTS.filter(function (slot) { return !booked.has(slot); });
+      }
+
+      function scrollChatToBottom() {
+        requestAnimationFrame(function () {
+          chatBody.scrollTop = chatBody.scrollHeight;
+        });
+      }
+
+      function showToast(title, desc, type) {
+        const toast = el('div', 'toast' + (type ? ' ' + type : ''));
+        toast.appendChild(el('div', 'toast-title', title));
+        toast.appendChild(el('div', 'toast-desc', desc));
+        toastContainer.appendChild(toast);
+
+        if (window.innerWidth < 1024 && state.activeMobileTab !== 'merchant') {
+          merchantUnreadDot.classList.add('show');
+        }
+
+        setTimeout(function () {
+          toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(16px)';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        }, 4200);
+      }
+
+      function bumpCard(cardEl) {
+        cardEl.classList.remove('bump');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('bump');
+      }
+
+      /* =========================================
+         4. 聊天室訊息繪製（純安全 DOM 節點）
+         ========================================= */
+      function appendDateDivider(label) {
+        chatBody.appendChild(el('div', 'chat-date-divider', label));
+      }
+
+      function appendSystemNotice(text) {
+        chatBody.appendChild(el('div', 'chat-system-notice', text));
+        scrollChatToBottom();
+      }
+
+      function appendUserMessage(text) {
+        const row = el('div', 'msg-row user');
+        const meta = el('div', 'msg-meta', '已讀 ' + getNowTime());
+        const wrap = el('div', 'msg-bubble-wrap');
+        const bubble = el('div', 'msg-bubble', text);
+        wrap.appendChild(bubble);
+        row.appendChild(meta);
+        row.appendChild(wrap);
+        chatBody.appendChild(row);
+        scrollChatToBottom();
+      }
+
+      function appendBotMessage(text, customCardNode) {
+        const row = el('div', 'msg-row bot');
+        row.appendChild(el('div', 'msg-bot-avatar', '暖'));
+        const wrap = el('div', 'msg-bubble-wrap');
+        wrap.appendChild(el('div', 'msg-sender-label', '暖光指尖美甲工作室 · AI 秘書'));
+
+        if (text) {
+          wrap.appendChild(el('div', 'msg-bubble', text));
+        }
+        if (customCardNode) {
+          wrap.appendChild(customCardNode);
+        }
+
+        row.appendChild(wrap);
+        row.appendChild(el('div', 'msg-meta', getNowTime()));
+        chatBody.appendChild(row);
+        scrollChatToBottom();
+      }
+
+      function showTypingAndReply(delayMs, callback) {
+        const row = el('div', 'msg-row bot');
+        row.appendChild(el('div', 'msg-bot-avatar', '暖'));
+        const wrap = el('div', 'msg-bubble-wrap');
+        const bubble = el('div', 'msg-bubble');
+        const dots = el('div', 'typing-dots');
+        dots.appendChild(el('span'));
+        dots.appendChild(el('span'));
+        dots.appendChild(el('span'));
+        bubble.appendChild(dots);
+        wrap.appendChild(bubble);
+        row.appendChild(wrap);
+        chatBody.appendChild(row);
+        scrollChatToBottom();
+
+        setTimeout(function () {
+          if (row.parentNode) row.parentNode.removeChild(row);
+          incrementAiReplies();
+          callback();
+        }, delayMs);
+      }
+
+      /* 建立情境 1：Flex Message 可預約卡片 */
+      function buildAvailabilityFlexCard() {
+        const available = getAvailableSaturdaySlots();
+        const card = el('div', 'flex-card');
+
+        const header = el('div', 'flex-header');
+        header.appendChild(el('div', 'flex-kicker', 'LINE FLEX MESSAGE · 即時空檔查詢'));
+        header.appendChild(el('div', 'flex-title', '本週六 12/12 可預約時段 ✨'));
+        card.appendChild(header);
+
+        const body = el('div', 'flex-body');
+        const kv1 = el('div', 'flex-kv');
+        kv1.appendChild(el('span', 'flex-kv-label', '詢問項目'));
+        kv1.appendChild(el('span', 'flex-kv-val', '單色凝膠 + 卸甲'));
+        body.appendChild(kv1);
+
+        const kv2 = el('div', 'flex-kv');
+        kv2.appendChild(el('span', 'flex-kv-label', '時間與費用'));
+        kv2.appendChild(el('span', 'flex-kv-val', '約 120 分鐘 · NT$1,300'));
+        body.appendChild(kv2);
+
+        const slotsLabel = el('div', 'flex-kv-label', available.length > 0 ? '目前尚餘黃金時段：' : '本週六時段已全數額滿');
+        body.appendChild(slotsLabel);
+
+        const slotsWrap = el('div', 'flex-slots');
+        if (available.length > 0) {
+          available.forEach(function (slot) {
+            slotsWrap.appendChild(el('span', 'flex-slot-chip', '週六 ' + slot));
+          });
+        } else {
+          slotsWrap.appendChild(el('span', 'flex-slot-chip', '可改約下週時段'));
+        }
+        body.appendChild(slotsWrap);
+        card.appendChild(body);
+
+        const footer = el('div', 'flex-footer');
+        const bookBtn = el('button', 'flex-btn flex-btn-primary', '✨ 立即預約（LIFF 兩步完成）');
+        bookBtn.type = 'button';
+        bookBtn.addEventListener('click', function () {
+          openLiffDrawer('gel-remove');
+        });
+        footer.appendChild(bookBtn);
+        card.appendChild(footer);
+
+        return card;
+      }
+
+      /* 建立情境 2：預約成功確認卡 */
+      function buildBookingConfirmCard(booking) {
+        const card = el('div', 'flex-card');
+
+        const header = el('div', 'flex-header success');
+        header.appendChild(el('div', 'flex-kicker', 'BOOKING CONFIRMED · Reply API 免費確認'));
+        header.appendChild(el('div', 'flex-title', '🎉 預約成功！期待為您服務'));
+        card.appendChild(header);
+
+        const body = el('div', 'flex-body');
+        const rows = [
+          ['預約大名', booking.customer],
+          ['預約時間', booking.dateLabel + ' ' + booking.time],
+          ['服務項目', booking.serviceName],
+          ['預估金額', formatNTD(booking.price) + '（現場付款）'],
+          ['貼心提醒', '預約前 24 小時將發送 LINE 確認通知']
+        ];
+
+        rows.forEach(function (pair) {
+          const kv = el('div', 'flex-kv');
+          kv.appendChild(el('span', 'flex-kv-label', pair[0]));
+          kv.appendChild(el('span', 'flex-kv-val', pair[1]));
+          body.appendChild(kv);
+        });
+
+        card.appendChild(body);
+        return card;
+      }
+
+      /* 建立情境 3：前一天防爽約提醒卡 */
+      function buildReminderFlexCard(booking) {
+        const card = el('div', 'flex-card');
+
+        const header = el('div', 'flex-header reminder');
+        header.appendChild(el('div', 'flex-kicker', '⏰ 前 24 小時防爽約自動提醒'));
+        header.appendChild(el('div', 'flex-title', '明天見！請一鍵確認您的預約'));
+        card.appendChild(header);
+
+        const body = el('div', 'flex-body');
+        const intro = el(
+          'div',
+          '',
+          'Hi ' + booking.customer + ' 您好～提醒您明天在「暖光指尖美甲工作室」有預約，點下方按鈕即可快速確認喔！'
+        );
+        body.appendChild(intro);
+
+        const rows = [
+          ['預約時段', booking.dateLabel + ' ' + booking.time],
+          ['服務內容', booking.serviceName],
+          ['服務金額', formatNTD(booking.price)]
+        ];
+
+        rows.forEach(function (pair) {
+          const kv = el('div', 'flex-kv');
+          kv.appendChild(el('span', 'flex-kv-label', pair[0]));
+          kv.appendChild(el('span', 'flex-kv-val', pair[1]));
+          body.appendChild(kv);
+        });
+        card.appendChild(body);
+
+        const footer = el('div', 'flex-footer');
+        const confirmBtn = el('button', 'flex-btn flex-btn-primary', '✅ 準時赴約');
+        confirmBtn.type = 'button';
+
+        const rescheduleBtn = el('button', 'flex-btn flex-btn-ghost', '🔄 申請改期');
+        rescheduleBtn.type = 'button';
+
+        confirmBtn.addEventListener('click', function () {
+          confirmBtn.disabled = true;
+          rescheduleBtn.disabled = true;
+          confirmBtn.textContent = '✅ 已確認準時赴約';
+          handleReminderAction(booking.id, 'confirmed');
+        });
+
+        rescheduleBtn.addEventListener('click', function () {
+          confirmBtn.disabled = true;
+          rescheduleBtn.disabled = true;
+          rescheduleBtn.textContent = '🔄 已送出改期申請';
+          handleReminderAction(booking.id, 'reschedule');
+        });
+
+        footer.appendChild(confirmBtn);
+        footer.appendChild(rescheduleBtn);
+        card.appendChild(footer);
+
+        return card;
+      }
+
+      /* =========================================
+         5. 三大核心情境與自由對話處理
+         ========================================= */
+      function triggerScenario1() {
+        const userText = '這週六下午有空嗎？想做單色凝膠+卸甲';
+        appendUserMessage(userText);
+
+        if (!state.aiEnabled) {
+          handleHumanModeMessage(userText);
+          return;
+        }
+
+        showTypingAndReply(620, function () {
+          appendBotMessage(
+            '哈囉您好 ✨ 美約助手幫您查好本週六（12/12）的即時空檔囉！\n單色凝膠＋卸甲約需 2 小時，點下方卡片就能直接鎖定時段喔～',
+            buildAvailabilityFlexCard()
+          );
+        });
+      }
+
+      function triggerScenario3(targetBookingId) {
+        let target = null;
+        if (targetBookingId) {
+          target = state.bookings.find(function (b) { return b.id === targetBookingId; }) || null;
+        }
+        if (!target) {
+          target = state.bookings.find(function (b) { return b.status === 'pending'; }) || state.bookings[0];
+        }
+        if (!target) return;
+
+        appendSystemNotice('⏰ 系統模擬：已於預約前 24 小時自動推播防爽約提醒卡');
+        appendBotMessage('', buildReminderFlexCard(target));
+        showToast(
+          '📤 已發送前 24H 防爽約提醒',
+          '已推播給「' + target.customer + '」（' + target.dateLabel + ' ' + target.time + '），請在左側手機點擊確認！',
+          ''
+        );
+      }
+
+      function handleReminderAction(bookingId, newStatus) {
+        const target = state.bookings.find(function (b) { return b.id === bookingId; });
+        if (!target) return;
+
+        const prevStatus = target.status;
+        target.status = newStatus;
+        target.isNew = true;
+
+        if (newStatus === 'confirmed') {
+          appendUserMessage('✅ 準時赴約');
+          if (prevStatus !== 'confirmed') {
+            animateSavedAmountIncrease(target.price);
+          }
+          setTimeout(function () {
+            appendBotMessage(
+              '太棒了！已幫您保留 ' + target.dateLabel + ' ' + target.time + ' 的黃金時段 ✨\n工作室地址：台北市大安區忠孝東路四段 128 號 3 樓，明天見！'
+            );
+          }, 320);
+          showToast(
+            '✅ 防爽約成功！客人已確認赴約',
+            target.customer + '（' + target.time + '）狀態已更新為「已確認赴約」，成功守住 ' + formatNTD(target.price) + ' 營收！',
+            'success'
+          );
+        } else {
+          appendUserMessage('🔄 申請改期');
+          if (prevStatus === 'pending') {
+            animateSavedAmountIncrease(Math.round(target.price * 0.8));
+          }
+          setTimeout(function () {
+            appendBotMessage(
+              '沒問題！已收到您的改期申請，並同步通知美甲師協助安排新時段。\n提早一天告知就能讓候補客人接手，非常感謝您的體貼 💕'
+            );
+          }, 320);
+          showToast(
+            '🔄 提早 24H 收到改期申請',
+            target.customer + ' 申請改期，系統已標記狀態並釋出候補機會，避免臨時放鳥空窗！',
+            'warn'
+          );
+        }
+
+        renderBookings();
+        renderKPIs(true);
+        setTimeout(function () {
+          target.isNew = false;
+        }, 1200);
+      }
+
+      function handleHumanModeMessage(userText) {
+        appendSystemNotice('👩‍🎨 目前為「店主人工接管中」，AI 已保持安靜不插話，避免造成尷尬。');
+        showToast(
+          '💬 客人傳來新訊息（等待店主回覆）',
+          '「' + userText.slice(0, 26) + (userText.length > 26 ? '…' : '') + '」— AI 目前已靜默',
+          'warn'
+        );
+      }
+
+      function handleFreeTextMessage(rawText) {
+        const text = rawText.trim();
+        if (!text) return;
+
+        appendUserMessage(text);
+
+        if (!state.aiEnabled) {
+          handleHumanModeMessage(text);
+          return;
+        }
+
+        const lower = text.toLowerCase();
+        showTypingAndReply(680, function () {
+          if (lower.includes('空') || lower.includes('週六') || lower.includes('周六') || lower.includes('預約') || lower.includes('時間')) {
+            appendBotMessage(
+              '幫您查到本週六（12/12）還有空檔喔 ✨ 點下方卡片即可挑選服務與時段：',
+              buildAvailabilityFlexCard()
+            );
+          } else if (lower.includes('價') || lower.includes('多少錢') || lower.includes('費用')) {
+            appendBotMessage(
+              '為您附上暖光指尖熱門價目 ✨\n• 單色凝膠 + 卸甲：NT$1,300（120 分）\n• 氣質貓眼凝膠：NT$1,200（90 分）\n• 客製手繪造型款：NT$1,800（150 分）\n• 法式微光美睫 150 根：NT$1,500（90 分）\n\n想直接看空檔預約的話，點下方按鈕就可以囉！',
+              buildAvailabilityFlexCard()
+            );
+          } else if (lower.includes('地址') || lower.includes('在哪') || lower.includes('停車')) {
+            appendBotMessage(
+              '我們位在「台北市大安區忠孝東路四段 128 號 3 樓」（捷運忠孝敦化站 5 號出口步行 3 分鐘），樓下旁邊就有收費停車場喔 🚗'
+            );
+          } else {
+            appendBotMessage(
+              '收到您的訊息囉 💕 您可以直接詢問「週六空檔」、「價目表」，或點擊下方卡片 15 秒線上預約；若是特殊客製需求，我也會轉知美甲師回覆您！',
+              buildAvailabilityFlexCard()
+            );
+          }
+        });
+      }
+
+      /* =========================================
+         6. LIFF 兩步快速預約抽屜
+         ========================================= */
+      function openLiffDrawer(preselectServiceId) {
+        if (preselectServiceId) {
+          state.liff.serviceId = preselectServiceId;
+        }
+        const avail = getAvailableSaturdaySlots();
+        state.liff.slot = avail.length > 0 ? avail[0] : '';
+        state.liff.step = 1;
+        renderLiffBody();
+        liffOverlay.classList.add('open');
+      }
+
+      function closeLiffDrawer() {
+        liffOverlay.classList.remove('open');
+      }
+
+      function renderLiffBody() {
+        liffBody.textContent = '';
+        liffStepBadge.textContent = '步驟 ' + state.liff.step + ' / 2';
+
+        if (state.liff.step === 1) {
+          // 步驟 1：選擇服務與時段
+          const s1Label = el('div', 'liff-section-label', '1. 選擇服務項目');
+          liffBody.appendChild(s1Label);
+
+          const serviceList = el('div', 'service-list');
+          SERVICES.forEach(function (svc) {
+            const btn = el('button', 'service-option' + (state.liff.serviceId === svc.id ? ' selected' : ''));
+            btn.type = 'button';
+
+            const left = el('div');
+            left.appendChild(el('div', 'service-name', svc.name));
+            left.appendChild(el('div', 'service-meta', '約 ' + svc.duration + ' 分鐘 · ' + svc.tag));
+
+            btn.appendChild(left);
+            btn.appendChild(el('div', 'service-price', formatNTD(svc.price)));
+
+            btn.addEventListener('click', function () {
+              state.liff.serviceId = svc.id;
+              renderLiffBody();
+            });
+            serviceList.appendChild(btn);
+          });
+          liffBody.appendChild(serviceList);
+
+          const s2Label = el('div', 'liff-section-label', '2. 選擇本週六（12/12）可用時段（自動防撞單）');
+          liffBody.appendChild(s2Label);
+
+          const bookedSet = new Set(
+            state.bookings
+              .filter(function (b) { return b.dateKey === 'sat' && b.status !== 'reschedule'; })
+              .map(function (b) { return b.time; })
+          );
+
+          const slotGrid = el('div', 'slot-grid');
+          SATURDAY_SLOTS.forEach(function (slot) {
+            const isTaken = bookedSet.has(slot);
+            const sBtn = el('button', 'slot-btn' + (state.liff.slot === slot && !isTaken ? ' selected' : ''));
+            sBtn.type = 'button';
+            sBtn.disabled = isTaken;
+            sBtn.textContent = isTaken ? slot + ' 已滿' : slot;
+            sBtn.addEventListener('click', function () {
+              state.liff.slot = slot;
+              renderLiffBody();
+            });
+            slotGrid.appendChild(sBtn);
+          });
+          liffBody.appendChild(slotGrid);
+
+          const nextBtn = el('button', 'flex-btn flex-btn-rose', '下一步：填寫聯絡資料 →');
+          nextBtn.type = 'button';
+          nextBtn.disabled = !state.liff.slot;
+          nextBtn.addEventListener('click', function () {
+            state.liff.step = 2;
+            renderLiffBody();
+          });
+          liffBody.appendChild(nextBtn);
+        } else {
+          // 步驟 2：填寫暱稱與手機
+          const svc = SERVICES.find(function (s) { return s.id === state.liff.serviceId; }) || SERVICES[0];
+
+          const summary = el('div', 'summary-box');
+          const sumTitle = el('div', '', '預約內容確認');
+          sumTitle.style.fontWeight = '700';
+          sumTitle.style.color = 'var(--cocoa)';
+          summary.appendChild(sumTitle);
+          summary.appendChild(el('div', '', '項目：' + svc.name + '（' + formatNTD(svc.price) + '）'));
+          summary.appendChild(el('div', '', '時間：本週六 12/12 ' + state.liff.slot + '（約 ' + svc.duration + ' 分鐘）'));
+          liffBody.appendChild(summary);
+
+          const nameGroup = el('div', 'form-group');
+          nameGroup.appendChild(el('label', 'form-label', 'LINE 顯示名稱（自動帶入）'));
+          const nameInput = el('input', 'form-input');
+          nameInput.type = 'text';
+          nameInput.value = state.liff.customerName;
+          nameInput.placeholder = '請輸入您的稱呼';
+          nameInput.addEventListener('input', function (e) {
+            state.liff.customerName = e.target.value;
+          });
+          nameGroup.appendChild(nameInput);
+          liffBody.appendChild(nameGroup);
+
+          const phoneGroup = el('div', 'form-group');
+          phoneGroup.appendChild(el('label', 'form-label', '手機號碼（供緊急聯絡使用）'));
+          const phoneInput = el('input', 'form-input');
+          phoneInput.type = 'tel';
+          phoneInput.value = state.liff.phone;
+          phoneInput.placeholder = '例如：0912-345-678';
+          phoneInput.addEventListener('input', function (e) {
+            state.liff.phone = e.target.value;
+          });
+          phoneGroup.appendChild(phoneInput);
+          liffBody.appendChild(phoneGroup);
+
+          const noteGroup = el('div', 'form-group');
+          noteGroup.appendChild(el('label', 'form-label', '給老師的小備註（選填）'));
+          const noteInput = el('input', 'form-input');
+          noteInput.type = 'text';
+          noteInput.value = state.liff.note;
+          noteInput.placeholder = '例如：想做裸粉色、需他店卸甲';
+          noteInput.addEventListener('input', function (e) {
+            state.liff.note = e.target.value;
+          });
+          noteGroup.appendChild(noteInput);
+          liffBody.appendChild(noteGroup);
+
+          const actions = el('div', 'liff-actions');
+          const backBtn = el('button', 'flex-btn flex-btn-ghost', '← 上一步');
+          backBtn.type = 'button';
+          backBtn.style.flex = '0.9';
+          backBtn.addEventListener('click', function () {
+            state.liff.step = 1;
+            renderLiffBody();
+          });
+
+          const submitBtn = el('button', 'flex-btn flex-btn-primary', '✓ 確認送出預約');
+          submitBtn.type = 'button';
+          submitBtn.style.flex = '1.5';
+          submitBtn.addEventListener('click', function () {
+            const cleanName = state.liff.customerName.trim() || 'LINE 預約貴賓';
+            const cleanPhone = state.liff.phone.trim() || '0912-345-678';
+            const cleanNote = state.liff.note.trim() || '透過 LINE AI 快速預約';
+
+            const newBooking = {
+              id: 'BK-' + Date.now(),
+              dateKey: 'sat',
+              dateLabel: '本週六 12/12',
+              time: state.liff.slot,
+              customer: cleanName,
+              phone: cleanPhone,
+              serviceId: svc.id,
+              serviceName: svc.name,
+              duration: svc.duration,
+              price: svc.price,
+              note: cleanNote,
+              status: 'pending',
+              isNew: true
+            };
+
+            state.bookings.unshift(newBooking);
+            closeLiffDrawer();
+
+            appendUserMessage('已完成 LIFF 預約：本週六 ' + newBooking.time + ' ' + newBooking.serviceName);
+            incrementAiReplies();
+            setTimeout(function () {
+              appendBotMessage('', buildBookingConfirmCard(newBooking));
+            }, 260);
+
+            renderBookings();
+            renderKPIs(true);
+
+            showToast(
+              '🔔 新預約自動進帳！',
+              newBooking.customer + ' 已預約 本週六 ' + newBooking.time + ' ' + newBooking.serviceName + '（' + formatNTD(newBooking.price) + '）',
+              'success'
+            );
+
+            setTimeout(function () {
+              newBooking.isNew = false;
+            }, 1300);
+          });
+
+          actions.appendChild(backBtn);
+          actions.appendChild(submitBtn);
+          liffBody.appendChild(actions);
+        }
+      }
+
+      /* =========================================
+         7. 右側後台：KPI 與預約清單繪製
+         ========================================= */
+      function incrementAiReplies() {
+        state.aiReplies += 1;
+        renderKPIs(false);
+        bumpCard(kpiRepliesCard);
+      }
+
+      function animateSavedAmountIncrease(delta) {
+        const start = state.savedAmount;
+        const end = start + delta;
+        state.savedAmount = end;
+        const duration = 520;
+        const startTime = performance.now();
+
+        bumpCard(kpiSavedCard);
+        function step(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(start + delta * eased);
+          kpiSavedVal.textContent = formatNTD(current);
+          const roi = (current / 499).toFixed(1);
+          kpiSavedSub.textContent = '月費 NT$499 已回本 ' + roi + ' 倍';
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function renderKPIs(bumpRate) {
+        kpiRepliesVal.textContent = state.aiReplies + ' 則';
+        const savedHours = (state.aiReplies * 5 / 60).toFixed(1);
+        kpiRepliesSub.textContent = '估計省下約 ' + savedHours + ' 小時下班回覆時間';
+
+        const total = state.bookings.length;
+        const confirmedCount = state.bookings.filter(function (b) { return b.status === 'confirmed'; }).length;
+        const rate = total > 0 ? Math.round((confirmedCount / total) * 100) : 0;
+        kpiRateVal.textContent = rate + '%';
+        if (bumpRate) bumpCard(kpiRateCard);
+
+        kpiSavedVal.textContent = formatNTD(state.savedAmount);
+        kpiSavedSub.textContent = '月費 NT$499 已回本 ' + (state.savedAmount / 499).toFixed(1) + ' 倍';
+      }
+
+      function getStatusMeta(status) {
+        if (status === 'confirmed') {
+          return { text: '● 已確認赴約', cls: 'status-badge status-confirmed' };
+        }
+        if (status === 'reschedule') {
+          return { text: '● 改期申請中', cls: 'status-badge status-reschedule' };
+        }
+        return { text: '● 待確認', cls: 'status-badge status-pending' };
+      }
+
+      function renderBookings() {
+        bookingList.textContent = '';
+
+        const filtered = state.bookings.filter(function (b) {
+          if (state.filter === 'all') return true;
+          return b.dateKey === state.filter;
+        });
+
+        if (filtered.length === 0) {
+          const empty = el('div', '', '目前此篩選區間尚無預約紀錄。');
+          empty.style.padding = '24px';
+          empty.style.textAlign = 'center';
+          empty.style.color = 'var(--cocoa-light)';
+          empty.style.fontSize = '13px';
+          bookingList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (booking) {
+          const item = el('article', 'booking-item' + (booking.isNew ? ' is-new' : ''));
+
+          const timeBox = el('div', 'booking-time-box');
+          timeBox.appendChild(el('div', 'booking-date', booking.dateLabel));
+          timeBox.appendChild(el('div', 'booking-time', booking.time));
+          item.appendChild(timeBox);
+
+          const info = el('div', 'booking-info');
+          const top = el('div', 'booking-top');
+          top.appendChild(el('span', 'booking-customer', booking.customer));
+          top.appendChild(el('span', 'booking-phone', maskPhone(booking.phone)));
+          info.appendChild(top);
+          info.appendChild(el('div', 'booking-service', booking.serviceName + ' · ' + formatNTD(booking.price)));
+          info.appendChild(el('div', 'booking-note', '備註：' + booking.note));
+          item.appendChild(info);
+
+          const right = el('div', 'booking-right');
+          const statusMeta = getStatusMeta(booking.status);
+          right.appendChild(el('span', statusMeta.cls, statusMeta.text));
+
+          if (booking.status === 'pending') {
+            const remindBtn = el('button', 'mini-action-btn', '🔔 發送防爽約提醒');
+            remindBtn.type = 'button';
+            remindBtn.addEventListener('click', function () {
+              triggerScenario3(booking.id);
+              if (window.innerWidth < 1024) {
+                switchMobileTab('customer');
+              }
+            });
+            right.appendChild(remindBtn);
+          }
+
+          item.appendChild(right);
+          bookingList.appendChild(item);
+        });
+      }
+
+      /* =========================================
+         8. 人工接管開關、分頁與綁定彈窗事件
+         ========================================= */
+      function updateTakeoverUI() {
+        takeoverSwitch.setAttribute('aria-checked', String(state.aiEnabled));
+        if (state.aiEnabled) {
+          takeoverSwitch.classList.remove('human');
+          takeoverTitle.textContent = '🤖 AI 自動回覆中';
+          takeoverSub.textContent = '24 小時秒回空檔與價目';
+          lineModeStatus.textContent = '● AI 預約秘書 24H 即時回覆';
+          lineModeStatus.classList.remove('human');
+        } else {
+          takeoverSwitch.classList.add('human');
+          takeoverTitle.textContent = '👩‍🎨 人工接管中';
+          takeoverSub.textContent = 'AI 已靜默，由店主親自回覆';
+          lineModeStatus.textContent = '● 店主人工接管中（AI 暫停插話）';
+          lineModeStatus.classList.add('human');
+        }
+      }
+
+      takeoverSwitch.addEventListener('click', function () {
+        state.aiEnabled = !state.aiEnabled;
+        updateTakeoverUI();
+        if (state.aiEnabled) {
+          showToast('🤖 已恢復 AI 自動回覆', '美約助手將繼續為您 24 小時自動接待客人。', 'success');
+        } else {
+          showToast('👩‍🎨 已切換為「人工接管模式」', '客人再傳訊時 AI 會保持安靜不插話，您可以放心親自回覆！', 'warn');
+        }
+      });
+
+      filterPills.addEventListener('click', function (e) {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.filter = btn.getAttribute('data-filter') || 'all';
+        filterPills.querySelectorAll('.filter-pill').forEach(function (pill) {
+          pill.classList.toggle('active', pill === btn);
+        });
+        renderBookings();
+      });
+
+      function switchMobileTab(tab) {
+        state.activeMobileTab = tab;
+        const isCustomer = tab === 'customer';
+        tabCustomerBtn.classList.toggle('active', isCustomer);
+        tabMerchantBtn.classList.toggle('active', !isCustomer);
+        customerPane.classList.toggle('mobile-hidden', !isCustomer);
+        merchantPane.classList.toggle('mobile-hidden', isCustomer);
+        if (!isCustomer) {
+          merchantUnreadDot.classList.remove('show');
+        }
+      }
+
+      tabCustomerBtn.addEventListener('click', function () { switchMobileTab('customer'); });
+      tabMerchantBtn.addEventListener('click', function () { switchMobileTab('merchant'); });
+
+      /* 綁定 LINE OA 彈窗 */
+      function openBindModal() {
+        bindResultBox.classList.remove('show');
+        bindModalBackdrop.classList.add('open');
+      }
+
+      function closeBindModal() {
+        bindModalBackdrop.classList.remove('open');
+      }
+
+      document.getElementById('openBindModalBtn').addEventListener('click', openBindModal);
+      document.getElementById('openBindModalBtn2').addEventListener('click', openBindModal);
+      document.getElementById('closeBindModalBtn').addEventListener('click', closeBindModal);
+      bindModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === bindModalBackdrop) closeBindModal();
+      });
+
+      document.getElementById('fillDemoCredBtn').addEventListener('click', function () {
+        document.getElementById('oaChannelId').value = '2006948821';
+        document.getElementById('oaChannelSecret').value = 'demo_secret_placeholder_only';
+        document.getElementById('oaAccessToken').value = 'demo_access_token_placeholder_only';
+      });
+
+      document.getElementById('copyWebhookBtn').addEventListener('click', function () {
+        const urlText = document.getElementById('webhookUrlText').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(urlText).catch(function () {});
+        }
+        showToast('📋 已複製專屬 Webhook URL', '貼到 LINE Developers 後台即可完成串接。', 'success');
+      });
+
+      document.getElementById('testBindBtn').addEventListener('click', function () {
+        const btn = document.getElementById('testBindBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在驗證 LINE Webhook 連線...';
+        setTimeout(function () {
+          btn.disabled = false;
+          btn.textContent = '✨ 測試連線並啟用 AI 預約秘書';
+          bindResultBox.classList.add('show');
+          showToast('🎉 LINE OA 綁定完成！', '暖光指尖美甲工作室已正式開啟 24H AI 預約模式。', 'success');
+        }, 750);
+      });
+
+      /* 聊天室與快捷按鈕事件 */
+      document.getElementById('scenario1Btn').addEventListener('click', triggerScenario1);
+      document.getElementById('scenario2Btn').addEventListener('click', function () {
+        openLiffDrawer('gel-remove');
+      });
+      document.getElementById('scenario3Btn').addEventListener('click', function () {
+        triggerScenario3();
+      });
+
+      document.getElementById('closeLiffBtn').addEventListener('click', closeLiffDrawer);
+      liffOverlay.addEventListener('click', function (e) {
+        if (e.target === liffOverlay) closeLiffDrawer();
+      });
+
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const text = chatInput.value;
+        chatInput.value = '';
+        handleFreeTextMessage(text);
+      });
+
+      /* 初始化與重置展示 */
+      function initDemo() {
+        state.aiEnabled = true;
+        state.aiReplies = 148;
+        state.savedAmount = 12800;
+        state.filter = 'all';
+        state.bookings = createInitialBookings();
+        closeLiffDrawer();
+        updateTakeoverUI();
+        renderBookings();
+        renderKPIs(false);
+
+        filterPills.querySelectorAll('.filter-pill').forEach(function (pill) {
+          pill.classList.toggle('active', pill.getAttribute('data-filter') === 'all');
+        });
+
+        chatBody.textContent = '';
+        appendDateDivider('今天');
+        appendBotMessage(
+          '歡迎來到「暖光指尖美甲工作室 ✨」\n我是 24 小時在線的預約小幫手！您可以直接問我價目或空檔，點下方按鈕就能 15 秒體驗自動預約喔～'
+        );
+      }
+
+      document.getElementById('resetDemoBtn').addEventListener('click', function () {
+        initDemo();
+        showToast('↺ 已重置展示狀態', '可以重新錄製推廣短片或向下一位老闆示範囉！', '');
+      });
+
+      initDemo();
+    })();
+  </script>
+</body>
+</html>
