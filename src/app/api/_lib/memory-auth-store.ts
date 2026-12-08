@@ -17,6 +17,7 @@ export interface MemoryAuthAccount {
 }
 
 export const MEMORY_AUTH_COOKIE_NAME = 'bookmate_access_token';
+export const SUPABASE_AUTH_COOKIE_NAME = 'sb-access-token';
 export const MEMORY_AUTH_TTL_SECONDS = 3600;
 export const DEMO_LOGIN_EMAIL = 'demo@bookmate.tw';
 const DEMO_LOGIN_PASSWORD_SEED = 'DemoPass1234';
@@ -27,7 +28,7 @@ interface GlobalMemoryAuthHolder {
 
 const SCRYPT_KEY_LENGTH = 32;
 
-function hashPasswordWithSalt(password: string, salt: string): string {
+export function hashPasswordWithSalt(password: string, salt: string): string {
   return crypto
     .scryptSync(password, salt, SCRYPT_KEY_LENGTH)
     .toString('hex');
@@ -87,7 +88,7 @@ export function hasMemoryAccount(email: string): boolean {
   return getAccountsMap().has(normalizeAuthEmail(email));
 }
 
-function buildTenantSlug(tenantName: string): string {
+export function buildTenantSlug(tenantName: string): string {
   const ascii = tenantName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -153,13 +154,30 @@ export function attachAuthCookie<T>(
   return res;
 }
 
-export function clearAuthCookie<T>(res: NextResponse<T>): NextResponse<T> {
-  res.cookies.set(MEMORY_AUTH_COOKIE_NAME, '', {
+export function attachSupabaseAuthCookie<T>(
+  res: NextResponse<T>,
+  accessToken: string,
+  maxAgeSeconds: number = MEMORY_AUTH_TTL_SECONDS,
+): NextResponse<T> {
+  res.cookies.set(SUPABASE_AUTH_COOKIE_NAME, accessToken, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 0,
+    maxAge: maxAgeSeconds,
   });
+  return res;
+}
+
+export function clearAuthCookie<T>(res: NextResponse<T>): NextResponse<T> {
+  const cookieOpts = {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    path: '/',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 0,
+  };
+  res.cookies.set(MEMORY_AUTH_COOKIE_NAME, '', cookieOpts);
+  res.cookies.set(SUPABASE_AUTH_COOKIE_NAME, '', cookieOpts);
   return res;
 }

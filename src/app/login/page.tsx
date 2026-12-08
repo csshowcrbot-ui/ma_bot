@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import type { ApiResponse } from "@contracts/api";
 import { Button } from "@/components/ui/Button";
 import { BookingStatusBadge } from "@/components/ui/StatusBadge";
 import { ToastContainer, useToast } from "@/components/ui/Toast";
@@ -21,7 +22,12 @@ import { validateEmail } from "@/components/ui/validation";
 const GENERIC_LOGIN_ERROR = "Email 或密碼不正確，請重新確認";
 const DEMO_MERCHANT_EMAIL = "demo@bookmate.tw";
 const DEMO_MERCHANT_PASS = ["Demo", "Pass", "1234"].join("");
-const IS_LOCAL_DEMO_MODE = !process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+interface HealthData {
+  readonly status: string;
+  readonly storageMode: string;
+  readonly timestamp: string;
+}
 
 interface LoginFieldErrors {
   readonly email?: string | null;
@@ -67,12 +73,38 @@ export default function MerchantLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const [isMemoryMode, setIsMemoryMode] = useState(false);
 
   const isSubmittingRef = useRef(false);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
   const isBusy = isSubmitting || isGoogleLoading || isDemoLoading;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const checkStorageMode = async () => {
+      try {
+        const res = await fetch("/api/health", {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const body = (await res.json()) as ApiResponse<HealthData>;
+        if (body.ok && body.data.storageMode === "memory") {
+          setIsMemoryMode(true);
+        }
+      } catch {
+        // Default stays false in postgres/supabase or network errors
+      }
+    };
+    void checkStorageMode();
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const handleEmailBlur = () => {
     const res = validateEmail(email);
@@ -160,25 +192,6 @@ export default function MerchantLoginPage() {
     setIsSubmitting(true);
 
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-      if (supabaseUrl && supabaseAnonKey) {
-        const supabase = createClient(supabaseUrl, supabaseAnonKey);
-        const { error } = await supabase.auth.signInWithPassword({
-          email: emailCheck.normalized,
-          password,
-        });
-
-        if (error) {
-          setFormError(GENERIC_LOGIN_ERROR);
-          return;
-        }
-
-        router.push("/dashboard");
-        return;
-      }
-
       const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "include",
@@ -214,7 +227,7 @@ export default function MerchantLoginPage() {
   };
 
   const handleDemoLogin = async () => {
-    if (!IS_LOCAL_DEMO_MODE || isSubmittingRef.current || isBusy) return;
+    if (!isMemoryMode || isSubmittingRef.current || isBusy) return;
 
     isSubmittingRef.current = true;
     setIsDemoLoading(true);
@@ -522,7 +535,7 @@ export default function MerchantLoginPage() {
               </div>
             </form>
 
-            {IS_LOCAL_DEMO_MODE ? (
+            {isMemoryMode ? (
               <section
                 aria-label="本地預覽展示帳號"
                 className="mt-5 rounded-[14px] border border-[var(--color-primary)]/25 bg-[var(--color-primary-soft)]/60 p-4"

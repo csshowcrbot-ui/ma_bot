@@ -217,39 +217,6 @@ export default function MerchantRegisterPage() {
     setIsSubmitting(true);
 
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-      if (supabaseUrl && supabaseAnonKey) {
-        const supabase = createClient(supabaseUrl, supabaseAnonKey);
-        const { error } = await supabase.auth.signUp({
-          email: emailCheck.normalized,
-          password,
-          options: {
-            data: {
-              tenant_name: tenantCheck.normalized,
-            },
-          },
-        });
-
-        if (error) {
-          const msgLower = error.message.toLowerCase();
-          if (
-            msgLower.includes("already registered") ||
-            msgLower.includes("already exists")
-          ) {
-            setFormError("此 Email 已註冊，請改用登入");
-          } else {
-            setFormError("建立工作室帳號失敗，請確認資料後重試");
-          }
-          return;
-        }
-
-        showToast("工作室帳號建立成功！即將前往設定後台", "success");
-        router.push("/dashboard");
-        return;
-      }
-
       const response = await fetch("/api/auth/register", {
         method: "POST",
         credentials: "include",

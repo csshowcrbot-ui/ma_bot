@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { UserRole } from '@contracts/api';
 import { AppError } from '@/lib/http/response';
 import { safeEqual } from '@/lib/security/crypto';
+import { getStorageMode } from '@/lib/db';
 
 export interface VerifiedMerchantContext {
   readonly userId: string;
@@ -54,13 +55,13 @@ const revokedUserSessions: Set<string> =
   globalThis.__bookmateRevokedUserSessions ??
   (globalThis.__bookmateRevokedUserSessions = new Set<string>());
 
-function isMemoryStorageMode(): boolean {
-  const mode = (
-    process.env.STORAGE_MODE ??
-    process.env.DATA_STORE_MODE ??
-    (process.env.NODE_ENV === 'production' ? 'supabase' : 'memory')
-  ).toLowerCase();
-  return mode === 'memory';
+/**
+ * Returns true when authentication uses local HS256 JWT signed with AUTH_JWT_SECRET
+ * (`memory` or standalone `postgres` mode), and false when delegating to Supabase Auth.
+ */
+export function usesHmacJwtAuth(): boolean {
+  const mode = getStorageMode();
+  return mode === 'memory' || mode === 'postgres';
 }
 
 function getHmacJwtSecret(): string {
@@ -274,7 +275,7 @@ interface VerifiedRawClaims {
 }
 
 async function verifyAccessTokenClaims(token: string): Promise<VerifiedRawClaims> {
-  if (isMemoryStorageMode()) {
+  if (usesHmacJwtAuth()) {
     const payload = verifyHmacJwt(token);
     return {
       sub: payload.sub,
