@@ -173,3 +173,23 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    - 於 `tenants` 建立永久租戶資料與預設 7 天營業時間（週日公休、週一～週六 10:00–20:00）
    - 核發 `HttpOnly; Secure; SameSite=Lax` 的 `sb-access-token` Cookie 並直接進入 `/dashboard`
 4. 接著即可於後台 `/settings` 完成服務項目建置、營業時間微調與 **LINE OA 憑證綁定**，正式開始接客！
+
+---
+
+## 平台系統管理員（`/admin`）登入方式
+
+平台維運管理者可透過 `/admin` 檢視全站租戶狀態、LINE 綁定情形、本月 AI 回覆與 Token 消耗，並調整任一租戶的方案（`BASIC` / `PRO`）、狀態（`TRIAL` / `ACTIVE` / `SUSPENDED`）與自訂月度 AI 額度上限。
+
+### 方式一：透過環境變數啟用（推薦，適用於 `memory` / `postgres` 模式）
+1. 在 `.env.local` 或 Railway **Variables** 設定以下兩個伺服器端環境變數（皆須為非空字串，請使用高強度密碼）：
+   - `SYS_ADMIN_EMAIL`：平台管理員登入 Email
+   - `SYS_ADMIN_PASSWORD`：平台管理員登入密碼
+2. 前往 `/login` 輸入上述 Email 與密碼登入，系統驗證通過後會核發 `SYS_ADMIN` 權限之 `HttpOnly` Cookie 並**自動導向 `/admin`**。
+
+### 方式二：透過資料庫升級帳號角色（適用於 `postgres` / `supabase` 模式）
+- **PostgreSQL（`STORAGE_MODE=postgres`）**：先於 `/register` 建立帳號，再於資料庫執行：
+  ```sql
+  UPDATE auth_users SET role = 'SYS_ADMIN' WHERE email = 'admin@your-domain.com';
+  ```
+- **Supabase（`STORAGE_MODE=supabase`）**：透過 Supabase Admin API 或 SQL 將該使用者的 `raw_app_meta_data` 設為 `{"role": "SYS_ADMIN"}`（嚴禁設於使用者可修改的 `user_metadata`）。
+- 完成後至 `/login` 登入，系統即會自動導向 `/admin`。

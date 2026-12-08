@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { VALIDATION_CONSTANTS } from '@contracts/api';
@@ -33,6 +34,31 @@ interface AuthSessionResponse {
 }
 
 const GENERIC_LOGIN_ERROR = 'Email 或密碼不正確，請重新確認。';
+const ENV_SYS_ADMIN_USER_ID = '00000000-0000-4000-8000-000000000000';
+
+function sha256Digest(value: string): Buffer {
+  return crypto.createHash('sha256').update(value, 'utf8').digest();
+}
+
+function matchEnvSysAdminCredentials(
+  normalizedEmail: string,
+  password: string,
+): boolean {
+  const configuredEmail = process.env.SYS_ADMIN_EMAIL?.trim().toLowerCase();
+  const configuredPassword = process.env.SYS_ADMIN_PASSWORD?.trim();
+  if (!configuredEmail || !configuredPassword) {
+    return false;
+  }
+  const emailMatches = crypto.timingSafeEqual(
+    sha256Digest(normalizedEmail),
+    sha256Digest(configuredEmail),
+  );
+  const passwordMatches = crypto.timingSafeEqual(
+    sha256Digest(password),
+    sha256Digest(configuredPassword),
+  );
+  return emailMatches && passwordMatches;
+}
 
 export async function POST(req: Request) {
   const traceId = createTraceId();
@@ -40,7 +66,33 @@ export async function POST(req: Request) {
 
   try {
     const body = await parseJsonBody(req, LoginRequestSchema);
+    const normalizedEmail = normalizeAuthEmail(body.email);
     const mode = getStorageMode();
+
+    // Env-based SYS_ADMIN login for memory / postgres modes (zero hardcoded credentials)
+    if (
+      (mode === 'memory' || mode === 'postgres') &&
+      matchEnvSysAdminCredentials(normalizedEmail, body.password)
+    ) {
+      const token = signMemoryJwt({
+        sub: ENV_SYS_ADMIN_USER_ID,
+        email: normalizedEmail,
+        app_metadata: {
+          role: 'SYS_ADMIN',
+        },
+        ttlSeconds: MEMORY_AUTH_TTL_SECONDS,
+      });
+
+      const data: AuthSessionResponse = {
+        userId: ENV_SYS_ADMIN_USER_ID,
+        tenantId: '',
+        email: normalizedEmail,
+        role: 'SYS_ADMIN',
+      };
+
+      const res = okResponse(data, traceId, 200);
+      return attachAuthCookie(res, token);
+    }
 
     if (mode === 'memory') {
       const account = authenticateMemoryAccount(body.email, body.password);
@@ -71,7 +123,6 @@ export async function POST(req: Request) {
     }
 
     if (mode === 'postgres') {
-      const normalizedEmail = normalizeAuthEmail(body.email);
       const pgRepo = getPostgresRepository();
       const user = await pgRepo.findAuthUserByEmail(normalizedEmail);
       if (
@@ -114,7 +165,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const normalizedEmail = normalizeAuthEmail(body.email);
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -137,6 +187,22 @@ export async function POST(req: Request) {
     >;
     const role = appMeta['role'];
     const tenantId = appMeta['tenant_id'];
+
+    if (role === 'SYS_ADMIN') {
+      const responseData: AuthSessionResponse = {
+        userId: signInData.user.id,
+        tenantId: typeof tenantId === 'string' ? tenantId.trim() : '',
+        email: signInData.user.email ?? normalizedEmail,
+        role: 'SYS_ADMIN',
+      };
+
+      const res = okResponse(responseData, traceId, 200);
+      return attachSupabaseAuthCookie(
+        res,
+        signInData.session.access_token,
+        signInData.session.expires_in ?? MEMORY_AUTH_TTL_SECONDS,
+      );
+    }
 
     if (
       role !== 'MERCHANT_OWNER' ||

@@ -29,6 +29,10 @@ interface HealthData {
   readonly timestamp: string;
 }
 
+interface LoginResponseData {
+  readonly role?: string;
+}
+
 interface LoginFieldErrors {
   readonly email?: string | null;
   readonly password?: string | null;
@@ -206,7 +210,16 @@ export default function MerchantLoginPage() {
       });
 
       if (response.ok) {
-        router.push("/dashboard");
+        let targetPath = "/dashboard";
+        try {
+          const body = (await response.json()) as ApiResponse<LoginResponseData>;
+          if (body.ok && body.data.role === "SYS_ADMIN") {
+            targetPath = "/admin";
+          }
+        } catch {
+          // Default to /dashboard if response body cannot be parsed
+        }
+        router.push(targetPath);
         router.refresh();
         return;
       }
@@ -248,7 +261,16 @@ export default function MerchantLoginPage() {
       });
 
       if (response.ok) {
-        router.push("/dashboard");
+        let targetPath = "/dashboard";
+        try {
+          const body = (await response.json()) as ApiResponse<LoginResponseData>;
+          if (body.ok && body.data.role === "SYS_ADMIN") {
+            targetPath = "/admin";
+          }
+        } catch {
+          // Default to /dashboard if response body cannot be parsed
+        }
+        router.push(targetPath);
         router.refresh();
         return;
       }
