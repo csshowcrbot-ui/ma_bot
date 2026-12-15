@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
 import {
   AlertCircle,
   CalendarCheck2,
@@ -22,6 +21,27 @@ import { validateEmail } from "@/components/ui/validation";
 const GENERIC_LOGIN_ERROR = "Email 或密碼不正確，請重新確認";
 const DEMO_MERCHANT_EMAIL = "demo@bookmate.tw";
 const DEMO_MERCHANT_PASS = ["Demo", "Pass", "1234"].join("");
+
+const OAUTH_ERROR_MESSAGES: Readonly<
+  Record<string, { readonly message: string; readonly variant: "info" | "warning" | "error" }>
+> = {
+  not_configured: {
+    message: "Google 登入尚未完成伺服器設定，請先使用 Email 登入或聯繫管理員",
+    variant: "warning",
+  },
+  cancelled: {
+    message: "已取消 Google 登入，您可隨時再試或改用 Email 登入",
+    variant: "info",
+  },
+  unverified_email: {
+    message: "您的 Google 帳號 Email 尚未完成驗證，請完成驗證後再試",
+    variant: "error",
+  },
+  failed: {
+    message: "Google 登入驗證失敗，請稍後再試或改用 Email 登入",
+    variant: "error",
+  },
+};
 
 interface HealthData {
   readonly status: string;
@@ -110,6 +130,24 @@ export default function MerchantLoginPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("oauth_error");
+    if (!oauthError) return;
+
+    const mapped =
+      OAUTH_ERROR_MESSAGES[oauthError] ?? OAUTH_ERROR_MESSAGES.failed;
+    if (mapped) {
+      showToast(mapped.message, mapped.variant);
+    }
+
+    params.delete("oauth_error");
+    const nextSearch = params.toString();
+    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", cleanUrl);
+  }, [showToast]);
+
   const handleEmailBlur = () => {
     const res = validateEmail(email);
     setEmail(res.normalized);
@@ -124,41 +162,11 @@ export default function MerchantLoginPage() {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  const handleGoogleLogin = () => {
     if (isBusy) return;
     setIsGoogleLoading(true);
     setFormError(null);
-
-    try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-      if (!supabaseUrl || !supabaseAnonKey) {
-        showToast(
-          "目前為本地預覽環境，尚未設定 Google OAuth，請使用 Email 登入或先設定環境變數",
-          "info",
-        );
-        return;
-      }
-
-      const supabase = createClient(supabaseUrl, supabaseAnonKey);
-      const redirectTo =
-        typeof window !== "undefined"
-          ? `${window.location.origin}/dashboard`
-          : undefined;
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo },
-      });
-
-      if (error) {
-        showToast("無法啟動 Google 登入，請稍後再試", "error");
-      }
-    } catch {
-      showToast("連線異常，請檢查網路後再試一次", "error");
-    } finally {
-      setIsGoogleLoading(false);
-    }
+    window.location.href = "/api/auth/google";
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -381,7 +389,7 @@ export default function MerchantLoginPage() {
                 disabled={isBusy}
                 isLoading={isGoogleLoading}
                 loadingText="前往 Google 登入..."
-                onClick={() => void handleGoogleLogin()}
+                onClick={handleGoogleLogin}
                 leftIcon={<GoogleIcon />}
               >
                 使用 Google 帳號一鍵登入

@@ -193,3 +193,20 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
   ```
 - **Supabase（`STORAGE_MODE=supabase`）**：透過 Supabase Admin API 或 SQL 將該使用者的 `raw_app_meta_data` 設為 `{"role": "SYS_ADMIN"}`（嚴禁設於使用者可修改的 `user_metadata`）。
 - 完成後至 `/login` 登入，系統即會自動導向 `/admin`。
+
+---
+
+## 啟用 Google 一鍵登入（Google Cloud OAuth 2.0）
+
+本專案內建原生 Google OAuth 2.0（Authorization Code + PKCE + State CSRF 防護），無須依賴 Supabase，直接相容 `STORAGE_MODE=postgres` 與 `memory` 模式：
+
+1. 前往 [Google Cloud Console](https://console.cloud.google.com/) → **API 和服務 → 憑證**（首次使用請先完成「OAuth 同意畫面」設定，User Type 選擇「外部」並加入測試使用者或發佈為正式版）。
+2. 點選 **+ 建立憑證 → OAuth 用戶端 ID**，應用程式類型選擇 **網頁應用程式（Web application）**。
+3. 在 **已授權的重新導向 URI（Authorized redirect URIs）** 新增：
+   - Railway 正式環境：`https://<你的Railway網域>/api/auth/google/callback`
+   - 本地開發環境（選填）：`http://localhost:3000/api/auth/google/callback`
+4. 建立後複製 **用戶端編號（Client ID）** 與 **用戶端密鑰（Client Secret）**，並於 Railway **Variables**（或本機 `.env.local`）新增：
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+   - 確認 `NEXT_PUBLIC_APP_URL` 已設為與上方一致之公開網域（例如 `https://<你的Railway網域>`，尾端不加斜線）。
+5. 重新部署後，店家即可於 `/login` 或 `/register` 點擊「使用 Google 帳號一鍵登入」；首次登入會自動建立專屬工作室並導向 `/dashboard`（若 Google Email 與 `SYS_ADMIN_EMAIL` 相符則自動導向 `/admin`）。

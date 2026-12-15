@@ -88,6 +88,12 @@ export function hasMemoryAccount(email: string): boolean {
   return getAccountsMap().has(normalizeAuthEmail(email));
 }
 
+export function findMemoryAccountByEmail(
+  email: string,
+): MemoryAuthAccount | null {
+  return getAccountsMap().get(normalizeAuthEmail(email)) ?? null;
+}
+
 export function buildTenantSlug(tenantName: string): string {
   const ascii = tenantName
     .toLowerCase()

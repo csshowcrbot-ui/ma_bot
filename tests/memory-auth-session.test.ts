@@ -8,6 +8,8 @@ import { GET as getMerchantTenant } from '@/app/api/merchant/tenant/route';
 import { GET as getMerchantServices } from '@/app/api/merchant/services/route';
 import { GET as getAdminTenants } from '@/app/api/admin/tenants/route';
 import { PATCH as patchAdminTenantPlan } from '@/app/api/admin/tenants/[tenantId]/plan/route';
+import { GET as getGoogleOAuthStart } from '@/app/api/auth/google/route';
+import { GET as getGoogleOAuthCallback } from '@/app/api/auth/google/callback/route';
 
 function extractCookiePair(setCookieHeader: string | null): string | null {
   if (!setCookieHeader) {
@@ -20,12 +22,16 @@ function extractCookiePair(setCookieHeader: string | null): string | null {
 describe('Local Memory-Mode Auth Session Regression (/api/auth/* -> /api/merchant/* & /api/admin/*)', () => {
   const originalAdminEmail = process.env.SYS_ADMIN_EMAIL;
   const originalAdminPassword = process.env.SYS_ADMIN_PASSWORD;
+  const originalGoogleClientId = process.env.GOOGLE_CLIENT_ID;
+  const originalGoogleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   beforeEach(() => {
     process.env.STORAGE_MODE = 'memory';
     delete process.env.AUTH_JWT_SECRET;
     delete process.env.SYS_ADMIN_EMAIL;
     delete process.env.SYS_ADMIN_PASSWORD;
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_SECRET;
     resetAuthRevocationState();
     resetMemoryRepository({ seedDemoData: true });
   });
@@ -40,6 +46,16 @@ describe('Local Memory-Mode Auth Session Regression (/api/auth/* -> /api/merchan
       delete process.env.SYS_ADMIN_PASSWORD;
     } else {
       process.env.SYS_ADMIN_PASSWORD = originalAdminPassword;
+    }
+    if (originalGoogleClientId === undefined) {
+      delete process.env.GOOGLE_CLIENT_ID;
+    } else {
+      process.env.GOOGLE_CLIENT_ID = originalGoogleClientId;
+    }
+    if (originalGoogleClientSecret === undefined) {
+      delete process.env.GOOGLE_CLIENT_SECRET;
+    } else {
+      process.env.GOOGLE_CLIENT_SECRET = originalGoogleClientSecret;
     }
   });
 
@@ -255,5 +271,60 @@ describe('Local Memory-Mode Auth Session Regression (/api/auth/* -> /api/merchan
     const setCookie = logoutRes.headers.get('set-cookie');
     expect(setCookie).toContain('bookmate_access_token=');
     expect(setCookie).toContain('Max-Age=0');
+  });
+
+  it('handles native Google OAuth 2.0 start (PKCE S256 + state cookie) and rejects CSRF state mismatch on callback', async () => {
+    // 1. Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET -> 302 to /login?oauth_error=not_configured
+    const unconfiguredRes = await getGoogleOAuthStart(
+      new Request('http://localhost/api/auth/google'),
+    );
+    expect(unconfiguredRes.status).toBe(302);
+    expect(unconfiguredRes.headers.get('location')).toContain(
+      '/login?oauth_error=not_configured',
+    );
+
+    // 2. Configured -> 302 to accounts.google.com with PKCE S256, state, and HttpOnly bookmate_oauth_state cookie
+    process.env.GOOGLE_CLIENT_ID = 'test-google-client-id.apps.googleusercontent.com';
+    process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret-value';
+
+    const startRes = await getGoogleOAuthStart(
+      new Request('http://localhost/api/auth/google'),
+    );
+    expect(startRes.status).toBe(302);
+    const location = startRes.headers.get('location') ?? '';
+    const authUrl = new URL(location);
+    expect(authUrl.origin).toBe('https://accounts.google.com');
+    expect(authUrl.searchParams.get('response_type')).toBe('code');
+    expect(authUrl.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(authUrl.searchParams.get('code_challenge')).toBeTruthy();
+    const issuedState = authUrl.searchParams.get('state');
+    expect(issuedState).toBeTruthy();
+
+    const setOAuthCookie = startRes.headers.get('set-cookie') ?? '';
+    expect(setOAuthCookie).toContain('bookmate_oauth_state=');
+    expect(setOAuthCookie).toContain('HttpOnly');
+    expect(setOAuthCookie).toMatch(/SameSite=Lax/i);
+
+    const stateCookieMatch = /bookmate_oauth_state=([^;]+)/.exec(setOAuthCookie);
+    expect(stateCookieMatch?.[1]).toBeTruthy();
+
+    // 3. Callback with mismatched CSRF state -> rejects, clears cookie, redirects to /login?oauth_error=failed
+    const csrfRes = await getGoogleOAuthCallback(
+      new Request(
+        'http://localhost/api/auth/google/callback?code=fake-code&state=attacker-tampered-state',
+        {
+          headers: {
+            Cookie: `bookmate_oauth_state=${stateCookieMatch![1]}`,
+          },
+        },
+      ),
+    );
+    expect(csrfRes.status).toBe(302);
+    expect(csrfRes.headers.get('location')).toContain(
+      '/login?oauth_error=failed',
+    );
+    const clearedCookie = csrfRes.headers.get('set-cookie') ?? '';
+    expect(clearedCookie).toContain('bookmate_oauth_state=');
+    expect(clearedCookie).toContain('Max-Age=0');
   });
 });
